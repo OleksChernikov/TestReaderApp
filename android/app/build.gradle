@@ -73,6 +73,11 @@ def enableProguardInReleaseBuilds = false
 def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 
 android {
+    def keystoreProperties = new Properties()
+    def keystorePropertiesFile = rootProject.file("gradle.properties")
+    if (keystorePropertiesFile.exists()) {
+        keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+    }
     ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
@@ -92,19 +97,29 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        release {
+    if (keystoreProperties['MYAPP_UPLOAD_STORE_FILE']) {
+        storeFile file(keystoreProperties['MYAPP_UPLOAD_STORE_FILE'])
+        storePassword keystoreProperties['MYAPP_UPLOAD_STORE_PASSWORD']
+        keyAlias keystoreProperties['MYAPP_UPLOAD_KEY_ALIAS']
+        keyPassword keystoreProperties['MYAPP_UPLOAD_KEY_PASSWORD']
     }
+}
+
+    }
+
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
-            minifyEnabled enableProguardInReleaseBuilds
-            proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
+            signingConfig signingConfigs.release
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
     }
+
 }
 
 dependencies {

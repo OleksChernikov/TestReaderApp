@@ -1,4 +1,7 @@
 {
   "name": "PdfReaderApp",
-  "displayName": "PdfReaderApp"
+  "displayName": "PdfReaderApp",
+  "react-native-google-mobile-ads": {
+    "android_app_id": "ca-app-pub-3927929998822287~9800140107"
+  }
 }
